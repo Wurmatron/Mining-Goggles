@@ -11,13 +11,16 @@ import io.wurmatron.mining_goggles.utils.WavelengthCalculator;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalDouble;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.IRenderTypeBuffer;
+import net.minecraft.client.renderer.RenderState;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -25,8 +28,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.shapes.VoxelShape;
-import net.minecraft.util.math.shapes.VoxelShapes;
+import net.minecraft.util.math.shapes.*;
 import net.minecraft.util.math.vector.Matrix4f;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.math.vector.Vector3i;
@@ -37,6 +39,8 @@ import org.cliffc.high_scale_lib.NonBlockingHashMap;
 import org.lwjgl.opengl.GL11;
 
 import static com.mojang.blaze3d.systems.RenderSystem.*;
+import static net.minecraft.util.math.shapes.VoxelShapes.block;
+import static net.minecraft.util.math.shapes.VoxelShapes.empty;
 
 public class RenderGoggleOverlay {
 
@@ -51,6 +55,7 @@ public class RenderGoggleOverlay {
     public static double FUZZY_RANGE_LOW = MiningGoggles.config.fuzzyRangeLow; // overall total (1 * x)
     public static int RESCAN_INTERVAL = MiningGoggles.config.rescanInterval; // multiple's of RENDER_UPDATE_TIMER
     public static int DAMAGE_INTERVAL = MiningGoggles.config.damageInterval; // sec (in world ticks at 20tps)
+    public static int LINE_WIDTH = MiningGoggles.config.lineWidth * 4;
 
     // Timers
     public static int renderTimer;
@@ -275,14 +280,14 @@ public class RenderGoggleOverlay {
         Matrix4f matrix4f = matrixStack.last().pose();
         IRenderTypeBuffer.Impl renderTypeBuffer = Minecraft.getInstance().renderBuffers()
                 .bufferSource();
-        IVertexBuilder bufferIn = renderTypeBuffer.getBuffer(RenderType.lines());
+        IVertexBuilder bufferIn = renderTypeBuffer.getBuffer(RenderThickLines.thickLines(LINE_WIDTH));
         voxelShape.forAllEdges((xMin, yMin, zMin, xMax, yMax, zMax) -> {
             bufferIn.vertex(matrix4f, (float) (xMin + originX), (float) (yMin + originY),
                     (float) (zMin + originZ)).color(red, green, blue, alpha).endVertex();
             bufferIn.vertex(matrix4f, (float) (xMax + originX), (float) (yMax + originY),
                     (float) (zMax + originZ)).color(red, green, blue, alpha).endVertex();
         });
-        renderTypeBuffer.endBatch(RenderType.lines());
+        renderTypeBuffer.endBatch(RenderThickLines.thickLines(LINE_WIDTH));
     }
 
     public static List<BlockPos> generateList(int minX, int minY, int minZ, int maxX,

@@ -18,6 +18,7 @@ public class MiningGogglesConfig {
     public double fuzzyRangeLow;
     public int rescanInterval;
     public int damageInterval;
+    public int lineWidth;
 
     public Primitive_Goggles primitiveGoggles;
     public Goggles goggles;
@@ -34,9 +35,10 @@ public class MiningGogglesConfig {
         primitiveGoggles = new Primitive_Goggles(8, new float[]{1f, 1f, 1f, 1f}, 2);
         goggles = new Goggles(12, new float[]{1f, 0f, 1f, 1f}, 4);
         digitalGoggles = new Digital_Goggles(24, new String[]{"forge:chests"});
+        this.lineWidth = 2;
     }
 
-    public MiningGogglesConfig(int maxBlocksPerUpdate, int renderUpdateTimerTicks, int renderCleanup, double fuzzyRangeBest, double fuzzyRangeLow, int rescanInterval, int damageInterval, Primitive_Goggles primitiveGoggles, Goggles goggles, Digital_Goggles digitalGoggles) {
+    public MiningGogglesConfig(int maxBlocksPerUpdate, int renderUpdateTimerTicks, int renderCleanup, double fuzzyRangeBest, double fuzzyRangeLow, int rescanInterval, int damageInterval, Primitive_Goggles primitiveGoggles, Goggles goggles, Digital_Goggles digitalGoggles, int lineWidth) {
         this.maxBlocksPerUpdate = maxBlocksPerUpdate;
         this.renderUpdateTimerTicks = renderUpdateTimerTicks;
         this.renderCleanup = renderCleanup;
@@ -47,6 +49,7 @@ public class MiningGogglesConfig {
         this.primitiveGoggles = primitiveGoggles;
         this.goggles = goggles;
         this.digitalGoggles = digitalGoggles;
+        this.lineWidth = lineWidth;
     }
 
     public static void createDefaults() {
