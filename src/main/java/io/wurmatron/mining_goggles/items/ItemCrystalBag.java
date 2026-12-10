@@ -4,12 +4,18 @@ import io.wurmatron.mining_goggles.api.MiningGogglesApi;
 import io.wurmatron.mining_goggles.inventory.ContainerCrystalBag;
 import io.wurmatron.mining_goggles.items.handler.ItemStackHandlerCrystalBag;
 import io.wurmatron.mining_goggles.items.providers.CapabilityProviderCrystalBag;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,6 +38,7 @@ import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.List;
 
 public class ItemCrystalBag extends Item {
 
@@ -167,6 +175,7 @@ public class ItemCrystalBag extends Item {
         if (allowdedIn(group)) {
             items.add(new ItemStack(MiningItems.bag.get()));
             ItemStack filled = create(listCrystals());
+            addLore(filled,new TextComponent(ChatFormatting.GOLD  + "All Crystals"));
             items.add(filled);
         }
     }
@@ -189,5 +198,14 @@ public class ItemCrystalBag extends Item {
             }
         }
         return bag;
+    }
+
+    public static void addLore(ItemStack stack, Component... lines) {
+        CompoundTag display = stack.getOrCreateTagElement("display");
+        ListTag loreList = new ListTag();
+        for (Component line : lines) {
+            loreList.add(StringTag.valueOf(Component.Serializer.toJson(line)));
+        }
+        display.put("Lore", loreList);
     }
 }
