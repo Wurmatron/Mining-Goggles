@@ -1,10 +1,9 @@
 package io.wurmatron.mining_goggles.client.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3d;
 import io.wurmatron.mining_goggles.MiningGoggles;
 import io.wurmatron.mining_goggles.api.MiningGogglesCollector;
 import io.wurmatron.mining_goggles.config.OreConfigLoader;
@@ -15,31 +14,28 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.event.RenderLevelLastEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import org.cliffc.high_scale_lib.NonBlockingHashMap;
-import org.lwjgl.opengl.GL11;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static com.mojang.blaze3d.systems.RenderSystem.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class RenderGoggleOverlay {
 
-    public static NonBlockingHashMap<BlockPos, Float[]> activeRendering = new NonBlockingHashMap<>();
+    public static ConcurrentHashMap<BlockPos, Float[]> activeRendering = new ConcurrentHashMap<>();
     public static final AABB BOX = new AABB(0, 0, 0, 1, 1, 1);
 
     // Configurable
@@ -59,23 +55,19 @@ public class RenderGoggleOverlay {
 
     @SubscribeEvent
     public void onRenderLevel(RenderLevelStageEvent e) {
-        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS)
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
             if (!activeRendering.isEmpty()) {
-                Minecraft.getInstance().gameRenderer.resetProjectionMatrix(e.getProjectionMatrix());
-                GL11.glPushMatrix();
-                enableBlend();
-                GlStateManager._blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                disableTexture();
-                GlStateManager._disableCull();
-                enableDepthTest();
-                GlStateManager._clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+                PoseStack poseStack = e.getPoseStack();
+                poseStack.pushPose();
                 for (BlockPos pos : activeRendering.keySet()) {
                     Float[] color = activeRendering.get(pos);
-                    drawBoundingBoxAtBlockPos(e.getPoseStack(), BOX, color[0], color[1], color[2],
-                            color[3], pos);
+                    if (color != null) {
+                        drawBoundingBoxAtBlockPos(poseStack, BOX, color[0], color[1], color[2], color[3], pos);
+                    }
                 }
-                GL11.glPopMatrix();
+                poseStack.popPose();
             }
+        }
     }
 
     @SubscribeEvent
@@ -102,12 +94,10 @@ public class RenderGoggleOverlay {
             }
 
         } else if (e.side.isServer()) {
-            if (e.player.getInventory().armor.get(3).getItem() instanceof MiningGogglesCollector) {
-                MiningGogglesCollector collector = (MiningGogglesCollector) e.player.getInventory().armor.get(
-                        3).getItem();
+            if (e.player.getInventory().armor.get(3).getItem() instanceof MiningGogglesCollector collector) {
                 if (damageTimer == 0) {
                     collector.damageCrystals(e.player.level.random, e.player.getInventory().armor.get(3));
-                    damageTimer = 20 * DAMAGE_INTERVAL;
+                    damageTimer = 20 * DAMAGE_INTERVAL; //TODO Unbreaking?
                 } else {
                     damageTimer--;
                 }
@@ -118,8 +108,7 @@ public class RenderGoggleOverlay {
     private static void updateActiveRendering(Player player) {
         ItemStack stack = player.getInventory().armor.get(3);
         MiningGoggles.EXECUTORS.submit(() -> {
-            NonBlockingHashMap<BlockPos, Float[]> detectedBlocks = collectDetectedBlocks(player,
-                    stack, rescanTimer == 0);
+            ConcurrentHashMap<BlockPos, Float[]> detectedBlocks = collectDetectedBlocks(player, stack, rescanTimer == 0);
             // Track for next rescan
             if (rescanTimer == 0 || rescanTimer >= 40 && activeRendering.isEmpty()) {
                 rescanTimer = RESCAN_INTERVAL;
@@ -165,8 +154,7 @@ public class RenderGoggleOverlay {
             for (String name : names) {
                 int wavelength = OreConfigLoader.get(name);
                 if (wavelength != -1 &&
-                        withinRange(player, player.getInventory().armor.get(3), pos,
-                                name, wavelength)
+                        withinRange(player, player.getInventory().armor.get(3), pos, name, wavelength)
                         && collector.canSeeBlock(player, player.getInventory().armor.get(3), pos,
                         wavelength)) {
                     return true;
@@ -187,10 +175,10 @@ public class RenderGoggleOverlay {
                 Item.BY_BLOCK.get(block.getBlock()), 1);
         if (!itemBlock.equals(ItemStack.EMPTY)) {
             List<String> ores = new ArrayList<>();
-            for (ResourceLocation loc : ItemTags.getAllTags()
-                    .getMatchingTags(itemBlock.getItem())) {
+            ForgeRegistries.ITEMS.tags().getReverseTag(itemBlock.getItem()).ifPresent(reverseTag -> reverseTag.getTagKeys().forEach(tagKey -> {
+                ResourceLocation loc = tagKey.location();
                 ores.add(loc.getNamespace() + ":" + loc.getPath());
-            }
+            }));
             return ores;
         }
         return new ArrayList<>();
@@ -202,7 +190,7 @@ public class RenderGoggleOverlay {
         MiningGogglesCollector collector = ((MiningGogglesCollector) player.getInventory().armor.get(
                 3).getItem());
         double range = collector.maxRange(stack);
-        if (!stack.getItem().equals(MiningItems.gogglesDigital)) {
+        if (!stack.getItem().equals(MiningItems.gogglesDigital.get())) {
             range = getBlockRadius(range, waveLength,
                     WavelengthCalculator.computeWavelength(
                             collector.getWavelength(player.getInventory().armor.get(3), 0))) + .9; // Add .9 to avoid flicking when near edge of block
@@ -216,7 +204,7 @@ public class RenderGoggleOverlay {
         }
         if (isClose(new BlockPos(player.getX(), player.getY(), player.getZ()), pos, range, .99)) {
             BlockState state = player.level.getBlockState(pos);
-            return !state.getBlock().is(Blocks.AIR);
+            return !state.getBlock().defaultBlockState().isAir();
         }
         return false;
     }
@@ -253,36 +241,45 @@ public class RenderGoggleOverlay {
         return (int) adjustedRange;
     }
 
-    private static NonBlockingHashMap<BlockPos, Float[]> collectDetectedBlocks(
+    private static ConcurrentHashMap<BlockPos, Float[]> collectDetectedBlocks(
             Player player, ItemStack stack, boolean rescan) {
         if (stack.getItem() instanceof MiningGogglesCollector) {
             return ((MiningGogglesCollector) stack.getItem()).findBlocks(player, stack, rescan);
         }
-        return new NonBlockingHashMap<>();
+        return new ConcurrentHashMap<>();
     }
 
     public void drawBoundingBoxAtBlockPos(PoseStack PoseStackIn, AABB aabbIn,
                                           float red, float green, float blue, float alpha, BlockPos pos) {
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double camX = cam.x(), camY = cam.y(), camZ = cam.z();
-        drawShapeOutline(PoseStackIn, VoxelShape.create(aabbIn), pos.getX() - camX,
+        drawShapeOutline(PoseStackIn, Shapes.create(aabbIn), pos.getX() - camX,
                 pos.getY() - camY, pos.getZ() - camZ, red, green, blue, alpha);
     }
 
-    private void drawShapeOutline(PoseStack PoseStack, VoxelShape voxelShape,
-                                  double originX, double originY, double originZ, float red, float green, float blue,
-                                  float alpha) {
-        Matrix4f matrix4f = PoseStack.last().pose();
-        MultiBufferSource.Impl renderTypeBuffer = Minecraft.getInstance().renderBuffers()
-                .bufferSource();
-        VertexConsumer bufferIn = renderTypeBuffer.getBuffer(RenderType.lines());
+    private void drawShapeOutline(PoseStack poseStack, VoxelShape voxelShape, double originX, double originY, double originZ, float red, float green, float blue, float alpha) {
+        PoseStack.Pose pose = poseStack.last();
+        Matrix4f matrix4f = pose.pose();
+        Matrix3f normalMatrix = pose.normal();
+        RenderType lineType = RenderThickLines.thickLines(8); // TODO Config like 1.16
+        MultiBufferSource.BufferSource renderTypeBuffer = Minecraft.getInstance().renderBuffers().bufferSource();
+        VertexConsumer bufferIn = renderTypeBuffer.getBuffer(lineType);
         voxelShape.forAllEdges((xMin, yMin, zMin, xMax, yMax, zMax) -> {
-            bufferIn.vertex(matrix4f, (float) (xMin + originX), (float) (yMin + originY),
-                    (float) (zMin + originZ)).color(red, green, blue, alpha).endVertex();
-            bufferIn.vertex(matrix4f, (float) (xMax + originX), (float) (yMax + originY),
-                    (float) (zMax + originZ)).color(red, green, blue, alpha).endVertex();
+            float dx = (float) (xMax - xMin);
+            float dy = (float) (yMax - yMin);
+            float dz = (float) (zMax - zMin);
+            float length = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+            if (length > 0.0F) {
+                dx /= length;
+                dy /= length;
+                dz /= length;
+            } else
+                dy = 1.0F;
+            bufferIn.vertex(matrix4f, (float) (xMin + originX), (float) (yMin + originY), (float) (zMin + originZ)).color(red, green, blue, alpha).normal(normalMatrix, dx, dy, dz).endVertex();
+            bufferIn.vertex(matrix4f, (float) (xMax + originX), (float) (yMax + originY), (float) (zMax + originZ)).color(red, green, blue, alpha).normal(normalMatrix, dx, dy, dz).endVertex();
         });
-        renderTypeBuffer.endBatch(RenderType.lines());
+
+        renderTypeBuffer.endBatch(lineType);
     }
 
     public static List<BlockPos> generateList(int minX, int minY, int minZ, int maxX,

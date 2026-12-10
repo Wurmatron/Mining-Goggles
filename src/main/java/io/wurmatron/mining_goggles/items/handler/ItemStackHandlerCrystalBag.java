@@ -20,10 +20,7 @@ public class ItemStackHandlerCrystalBag extends ItemStackHandler {
             return false;
         }
         Item item = stack.getItem();
-        if (item instanceof ItemCrystal) {
-            return true;
-        }
-        return false;
+        return item instanceof ItemCrystal;
     }
 
     public int getNumberOfEmptySlots() {

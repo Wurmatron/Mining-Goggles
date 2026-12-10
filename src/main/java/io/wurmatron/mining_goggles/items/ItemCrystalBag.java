@@ -1,16 +1,15 @@
 package io.wurmatron.mining_goggles.items;
 
-import io.wurmatron.mining_goggles.MiningGoggles;
 import io.wurmatron.mining_goggles.api.MiningGogglesApi;
 import io.wurmatron.mining_goggles.inventory.ContainerCrystalBag;
 import io.wurmatron.mining_goggles.items.handler.ItemStackHandlerCrystalBag;
 import io.wurmatron.mining_goggles.items.providers.CapabilityProviderCrystalBag;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,6 +25,7 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.network.NetworkHooks;
 
@@ -34,20 +34,22 @@ import javax.annotation.Nullable;
 
 public class ItemCrystalBag extends Item {
 
+    private static final String BASE_NBT_TAG = "base";
+    private static final String CAPABILITY_NBT_TAG = "cap";
+
     public ItemCrystalBag(Properties prop) {
         super(prop);
     }
 
     @Nonnull
     @Override
-    public InteractionResultHolder<ItemStack> use(Level Level, Player player,
-                                                  @Nonnull InteractionHand InteractionHand) {
-        ItemStack stack = player.getItemInHand(InteractionHand);
-        if (!Level.isClientSide) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player,
+                                                  @Nonnull InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!level.isClientSide) {
             MenuProvider containerProvider = new ContainerProvidedCrystalBag(stack);
-            NetworkHooks.openGui((ServerPlayer) player, containerProvider,
-                    (packetBuffer) -> {
-                    });
+            NetworkHooks.openGui((ServerPlayer) player, containerProvider, (packetBuffer) -> {
+            });
         }
         return InteractionResultHolder.pass(stack);
     }
@@ -55,19 +57,16 @@ public class ItemCrystalBag extends Item {
     @Nonnull
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext ctx) {
-        Level Level = ctx.getLevel();
-        if (Level.isClientSide()) {
+        Level level = ctx.getLevel();
+        if (level.isClientSide()) {
             return InteractionResult.PASS;
         }
         BlockPos pos = ctx.getClickedPos();
         Direction side = ctx.getClickedFace();
         ItemStack itemStack = ctx.getItemInHand();
-        BlockEntity tile = Level.getBlockEntity(pos);
+        BlockEntity tile = level.getBlockEntity(pos);
         if (tile == null) {
             return InteractionResult.PASS;
-        }
-        if (Level.isClientSide()) {
-            return InteractionResult.SUCCESS;
         }
         IItemHandler tileInventory;
         LazyOptional<IItemHandler> capability = tile.getCapability(
@@ -81,10 +80,9 @@ public class ItemCrystalBag extends Item {
         }
         ItemStackHandlerCrystalBag itemStackInteractionHandler = getItemStackCrystalBag(itemStack);
         for (int i = 0; i < itemStackInteractionHandler.getSlots(); i++) {
-            ItemStack flower = itemStackInteractionHandler.getStackInSlot(i);
-            ItemStack flowersWhichDidNotFit = itemStackInteractionHandler.insertItem(tileInventory,
-                    flower, false);
-            itemStackInteractionHandler.setStackInSlot(i, flowersWhichDidNotFit);
+            ItemStack crystal = itemStackInteractionHandler.getStackInSlot(i);
+            ItemStack crystalsWhichDidNotFit = ItemHandlerHelper.insertItemStacked(tileInventory, crystal, false);
+            itemStackInteractionHandler.setStackInSlot(i, crystalsWhichDidNotFit);
         }
         tile.setChanged();
         CompoundTag nbt = itemStack.getOrCreateTag();
@@ -94,35 +92,27 @@ public class ItemCrystalBag extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    private static class ContainerProvidedCrystalBag implements MenuProvider {
-
-        private ItemStack stackBag;
-
-        public ContainerProvidedCrystalBag(ItemStack bagStack) {
-            this.stackBag = bagStack;
-        }
+    private record ContainerProvidedCrystalBag(ItemStack stackBag) implements MenuProvider {
 
         @Override
-        public Component getDisplayName() {
-            return stackBag.getDisplayName();
-        }
+            public Component getDisplayName() {
+                return stackBag.getDisplayName();
+            }
 
-        @Override
-        public ContainerCrystalBag createMenu(int windowID, Inventory inventory,
-                                              Player player) {
-            return ContainerCrystalBag.createContainerServerSide(windowID, inventory,
-                    getItemStackCrystalBag(stackBag), stackBag);
+            @Override
+            public ContainerCrystalBag createMenu(int windowID, Inventory inventory, Player player) {
+                return ContainerCrystalBag.createContainerServerSide(windowID, inventory,
+                        getItemStackCrystalBag(stackBag), stackBag);
+            }
         }
-    }
 
     @Nonnull
     @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag oldCapNbt) {
+    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag oldCapNbt) {
         return new CapabilityProviderCrystalBag();
     }
 
-    private static ItemStackHandlerCrystalBag getItemStackCrystalBag(
-            ItemStack itemStack) {
+    private static ItemStackHandlerCrystalBag getItemStackCrystalBag(ItemStack itemStack) {
         IItemHandler crystalBag = itemStack.getCapability(
                 CapabilityItemHandler.ITEM_HANDLER_CAPABILITY).orElse(null);
         if (!(crystalBag instanceof ItemStackHandlerCrystalBag)) {
@@ -130,9 +120,6 @@ public class ItemCrystalBag extends Item {
         }
         return (ItemStackHandlerCrystalBag) crystalBag;
     }
-
-    private final String BASE_NBT_TAG = "base";
-    private final String CAPABILITY_NBT_TAG = "cap";
 
     @Nullable
     @Override
@@ -156,14 +143,19 @@ public class ItemCrystalBag extends Item {
             stack.setTag(null);
             return;
         }
-        stack.setTag(nbt.getCompound(BASE_NBT_TAG));
-        ItemStackHandlerCrystalBag itemStackInteractionHandlerFlowerBag = getItemStackCrystalBag(
-                stack);
-        itemStackInteractionHandlerFlowerBag.deserializeNBT(nbt.getCompound(CAPABILITY_NBT_TAG));
+        if (nbt.contains(BASE_NBT_TAG)) {
+            stack.setTag(nbt.getCompound(BASE_NBT_TAG));
+        } else {
+            stack.setTag(null);
+        }
+        ItemStackHandlerCrystalBag itemStackInteractionHandlerBag = getItemStackCrystalBag(stack);
+        itemStackInteractionHandlerBag.deserializeNBT(nbt.getCompound(CAPABILITY_NBT_TAG));
     }
 
     public static float getFullnessPropertyOverride(ItemStack itemStack,
-                                                    @Nullable Level Level, @Nullable LivingEntity livingEntity) {
+                                                    @Nullable ClientLevel level,
+                                                    @Nullable LivingEntity livingEntity,
+                                                    int seed) {
         ItemStackHandlerCrystalBag itemStackInteractionHandler = getItemStackCrystalBag(itemStack);
         float fractionEmpty =
                 itemStackInteractionHandler.getNumberOfEmptySlots() / (float) itemStackInteractionHandler.getSlots();
@@ -171,18 +163,17 @@ public class ItemCrystalBag extends Item {
     }
 
     @Override
-    public void fillItemCategory(CreativeModeTab group,
-                                 NonNullList<ItemStack> items) {
-        if (group == MiningGoggles.TAB_GOGGLES) {
-            items.add(new ItemStack(MiningItems.bag));
+    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
+        if (allowdedIn(group)) {
+            items.add(new ItemStack(MiningItems.bag.get()));
             ItemStack filled = create(listCrystals());
             items.add(filled);
         }
     }
 
     private static ItemStack[] listCrystals() {
-        ItemStack[] items = new ItemStack[MiningGogglesApi.oreTuning.keySet().size()];
-        for (int x = 0; x < MiningGogglesApi.oreTuning.keySet().size(); x++) {
+        ItemStack[] items = new ItemStack[MiningGogglesApi.oreTuning.size()];
+        for (int x = 0; x < MiningGogglesApi.oreTuning.size(); x++) {
             items[x] = ItemAttunmentCrystal.create(
                     (String) MiningGogglesApi.oreTuning.keySet().toArray()[x]);
         }
@@ -190,14 +181,13 @@ public class ItemCrystalBag extends Item {
     }
 
     public static ItemStack create(ItemStack[] items) {
-        ItemStack bag = new ItemStack(MiningItems.bag);
-        ItemStackHandlerCrystalBag InteractionHandler = getItemStackCrystalBag(bag);
-        for (int x = 0; x < InteractionHandler.getNumberOfEmptySlots(); x++) {
+        ItemStack bag = new ItemStack(MiningItems.bag.get());
+        ItemStackHandlerCrystalBag interactionHandler = getItemStackCrystalBag(bag);
+        for (int x = 0; x < interactionHandler.getNumberOfEmptySlots(); x++) {
             if (items.length > x) {
-                InteractionHandler.insertItem(x, items[x], false);
+                interactionHandler.insertItem(x, items[x], false);
             }
         }
         return bag;
     }
-
 }

@@ -1,10 +1,11 @@
 modLoader = "javafml"
-loaderVersion = "[35,)"
+loaderVersion = "[40,)"
 license = "MIT"
 issueTrackerURL = "https://github.com/Wurmatron/Mining-Goggles/issues"
+
 [[mods]]
 modId = "mininggoggles"
-version = "${file.jarVersion}"
+version = "${mod_version}"
 displayName = "Mining Goggles"
 #updateJSONURL="https://change.me.example.invalid/updates.json"
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/mining-goggles"
@@ -14,15 +15,17 @@ authors = "Wurmatron"
 description = '''
 Mining Goggles is a mod designed to render the OreDictionary visually.
 '''
+
 [[dependencies.mininggoggles]]
 modId = "forge"
 mandatory = true
-versionRange = "[35,)"
+versionRange = "[40,)"
 ordering = "NONE"
 side = "BOTH"
+
 [[dependencies.mininggoggles]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.16.4,1.17)"
+versionRange = "[1.18.2,1.19)"
 ordering = "NONE"
 side = "BOTH"

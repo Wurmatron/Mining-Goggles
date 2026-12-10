@@ -3,7 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'com.gradleup.shadow' version '9.3.0'
+//    id 'com.gradleup.shadow' version '9.3.0'
 }
 
 version = mod_version
@@ -61,19 +61,19 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    implementation group: 'com.github.stephenc.high-scale-lib', name: 'high-scale-lib', version: '1.1.4'
+//    implementation group: 'com.github.stephenc.high-scale-lib', name: 'high-scale-lib', version: '1.1.4'
 }
 
-shadowJar {
-    dependencies {
-        exclude('dummy*')
-        include(dependency('com.github.stephenc.high-scale-lib:high-scale-lib:1.1.4'))
-    }
-}
+//shadowJar {
+//    dependencies {
+//        exclude('dummy*')
+//        //include(dependency('com.github.stephenc.high-scale-lib:high-scale-lib:1.1.4'))
+//    }
+//}
 
-reobf {
-    shadowJar {}
-}
+//reobf {
+//    shadowJar {}
+//}
 
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [

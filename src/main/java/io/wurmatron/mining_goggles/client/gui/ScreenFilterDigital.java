@@ -7,41 +7,37 @@ import io.wurmatron.mining_goggles.MiningGoggles;
 import io.wurmatron.mining_goggles.inventory.ContainerFilter;
 import io.wurmatron.mining_goggles.items.ItemMiningGogglesDigital;
 import io.wurmatron.mining_goggles.network.PacketUtils;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
 
-import static net.minecraftforge.client.gui.GuiUtils.drawTexturedModalRect;
-
 public class ScreenFilterDigital extends AbstractContainerScreen<ContainerFilter> {
 
-    public final static ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.fromNamespaceAndPath(MiningGoggles.MODID, "textures/gui/gogglesfilter.png");
-    private static final int xSize = 217;
-    private static final int ySize = 153;
+    public static final ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.fromNamespaceAndPath(MiningGoggles.MODID, "textures/gui/gogglesfilter.png");
 
-    private GuiColorFilter[] filters = new GuiColorFilter[16];
+    private final GuiColorFilter[] filters = new GuiColorFilter[16];
     private int startingIndex = 0;
-    private ItemStack stack;
+    private final ItemStack stack;
 
     public ScreenFilterDigital(ContainerFilter containerFilter, Inventory inventory, Component title) {
         super(containerFilter, inventory, title);
-        stack = inventory.getSelected();
+        this.imageWidth = 217;
+        this.imageHeight = 153;
+        this.stack = inventory.getSelected();
     }
 
     @Override
     protected void init() {
         super.init();
-        if (filters == null || filters[0] == null) {
-            int x = 0;
+        if (filters[0] == null) {
             for (int index = 0; index < 16; index++) {
                 GuiColorFilter entry = new GuiColorFilter(this.font, new TranslatableComponent("Title"), index);
                 entry.init(Minecraft.getInstance(), width, height);
@@ -49,80 +45,91 @@ public class ScreenFilterDigital extends AbstractContainerScreen<ContainerFilter
                     CompoundTag colorNBT = stack.getTagElement("color_" + index);
                     if (colorNBT != null) {
                         String filter = colorNBT.getString("filter");
-                        boolean active = colorNBT.getInt("active") == 1;
+                        entry.enabled = colorNBT.getInt("active") == 1;
                         entry.text.setValue(filter);
                         entry.text.setEditable(true);
                         entry.text.setTextColor(Color.WHITE.getRGB());
-                    } else {
-                        colorNBT = new CompoundTag();
-                        colorNBT.putString("filter", "");
-                        colorNBT.putInt("active", 0);
                     }
                 } else {
                     stack.setTag(new CompoundTag());
                 }
                 this.filters[index] = entry;
-                this.children.add(entry.text);
-                x++;
             }
         }
-    }
-
-    @Override
-    public void render(PoseStack stack, int mouseX, int mouseY, float delta) {
-        this.minecraft.getTextureManager().bindForSetup(BACKGROUND_TEXTURE);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int edgeSpacingX = (this.width - xSize) / 2;
-        int edgeSpacingY = (this.height - ySize) / 2;
-        this.blit(stack, edgeSpacingX, edgeSpacingY, 0, 0, xSize, ySize);
-        // Bar
-        drawTexturedModalRect(stack, ((width - 218) / 2) + 199,
-                (((height - 154) / 2) + 6) + (int) (((142f / 16) * startingIndex)), 219, 6, 12, 53, 1);
-        // Boxes
-        for (int index = startingIndex; index < startingIndex + 6; index++) {
-            filters[index].text.x = edgeSpacingX + 29;
-            filters[index].text.y = edgeSpacingY + 8 + (24 * (index - startingIndex));
-            filters[index].draw(stack, this.minecraft);
-        }
-        for (int index = startingIndex; index < startingIndex + 6; index++) {
-            filters[index].text.render(stack, mouseX, mouseY, delta);
+        // Re-register widgets whenever init() runs (including window resize)
+        for (int index = 0; index < 16; index++) {
+            this.addWidget(this.filters[index].text);
         }
     }
 
     @Override
-    protected void renderBg(PoseStack PoseStack, float v, int i, int i1) {
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+        this.renderBackground(poseStack);
+        super.render(poseStack, mouseX, mouseY, partialTicks);
+
+        // Boxes & EditBox widgets
+        for (int index = startingIndex; index < startingIndex + 6; index++) {
+            filters[index].text.x = this.leftPos + 29;
+            filters[index].text.y = this.topPos + 8 + (24 * (index - startingIndex));
+            filters[index].draw(poseStack, this.minecraft);
+        }
+        for (int index = startingIndex; index < startingIndex + 6; index++) {
+            filters[index].text.render(poseStack, mouseX, mouseY, partialTicks);
+        }
     }
 
     @Override
-    public boolean keyPressed(int p_231046_1_, int p_231046_2_, int p_231046_3_) {
-        InputConstants.Key mouseKey = InputConstants.getKey(p_231046_1_, p_231046_2_);
-        if (!(mouseKey.getValue() == 69))
-            return super.keyPressed(p_231046_1_, p_231046_2_, p_231046_3_);
-        return false;
+    protected void renderBg(PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, BACKGROUND_TEXTURE);
+
+        this.blit(poseStack, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        // Scrollbar
+        this.blit(poseStack,
+                ((this.width - 218) / 2) + 199,
+                (((this.height - 154) / 2) + 6) + (int) (((142f / 16) * startingIndex)),
+                219, 6, 12, 53);
     }
 
     @Override
-    public boolean mouseScrolled(double a, double b, double direction) {
-        if (direction == 1) {
+    protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
+        // Leave empty so vanilla container/inventory title labels aren't drawn over the custom GUI
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        InputConstants.Key mouseKey = InputConstants.getKey(keyCode, scanCode);
+        if (this.minecraft != null && this.minecraft.options.keyInventory.isActiveAndMatches(mouseKey)) {
+            return false;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double direction) {
+        if (direction > 0) {
             moveUp();
-        } else if (direction == -1) {
+        } else if (direction < 0) {
             moveDown();
         }
-        return super.mouseScrolled(a, b, direction);
+        return super.mouseScrolled(mouseX, mouseY, direction);
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int type) {
-        if (x <= this.leftPos + 6 && x <= this.leftPos + 28) {
-            int yx = (int) (y - (this.topPos + 8)) / 24;
-            filters[yx + startingIndex].enabled = !filters[yx + startingIndex].enabled;
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (mouseX >= this.leftPos + 6 && mouseX <= this.leftPos + 28) {
+            int row = (int) (mouseY - (this.topPos + 8)) / 24;
+            if (row >= 0 && row < 6) {
+                filters[row + startingIndex].enabled = !filters[row + startingIndex].enabled;
+            }
         }
-        return super.mouseReleased(x, y, type);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     private void moveDown() {
         startingIndex++;
-        if (startingIndex + 6 >= 16) {
+        if (startingIndex + 6 > 16) {
             startingIndex = 10;
         }
     }
@@ -137,7 +144,7 @@ public class ScreenFilterDigital extends AbstractContainerScreen<ContainerFilter
     @Override
     public void onClose() {
         super.onClose();
-        CompoundTag stackNBT = stack.getTag();
+        CompoundTag stackNBT = stack.getOrCreateTag();
         for (int index = 0; index < 16; index++) {
             CompoundTag nbt = new CompoundTag();
             nbt.putString("filter", filters[index].text.getValue());
@@ -146,6 +153,6 @@ public class ScreenFilterDigital extends AbstractContainerScreen<ContainerFilter
         }
         stack.setTag(stackNBT);
         MiningGoggles.NETWORK.sendToServer(new PacketUtils.UpdateHelmet(stack));
-        ItemMiningGogglesDigital.detectedBlocks.clear(); // Resets Client upon edit
+        ItemMiningGogglesDigital.detectedBlocks.clear();
     }
 }

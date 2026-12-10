@@ -23,10 +23,10 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.network.NetworkHooks;
-import org.cliffc.high_scale_lib.NonBlockingHashMap;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static io.wurmatron.mining_goggles.client.render.RenderGoggleOverlay.generateList;
 
@@ -39,11 +39,11 @@ public class ItemMiningGogglesDigital extends ArmorItem implements
         super(ArmorMaterials.NETHERITE, EquipmentSlot.HEAD, prop);
     }
 
-    public static NonBlockingHashMap<BlockPos, Float[]> detectedBlocks = new NonBlockingHashMap<>();
+    public static ConcurrentHashMap<BlockPos, Float[]> detectedBlocks = new ConcurrentHashMap<>();
 
     @Override
-    public NonBlockingHashMap<BlockPos, Float[]> findBlocks(Player player,
-                                                            ItemStack stack, boolean rescan) {
+    public ConcurrentHashMap<BlockPos, Float[]> findBlocks(Player player,
+                                                           ItemStack stack, boolean rescan) {
         if (!rescan) {
             return detectedBlocks;
         }
@@ -187,18 +187,16 @@ public class ItemMiningGogglesDigital extends ArmorItem implements
 
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                  String type) {
+    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         return "mininggoggles:textures/models/goggles_digital.png"; // TODO Dynamic based on lens / modules
     }
 
     @Override
     public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
-        if (entity instanceof Player) {
-            ServerPlayer player = (ServerPlayer) entity;
+        if (!entity.level.isClientSide() && entity instanceof ServerPlayer player) {
             if (player.isSecondaryUseActive()) {
                 MenuProvider containerFilter = new ContainerProviderFilter(stack);
-                NetworkHooks.openGui((ServerPlayer) player, containerFilter);
+                NetworkHooks.openGui(player, containerFilter);
             }
         }
         return super.onEntitySwing(stack, entity);
@@ -206,7 +204,7 @@ public class ItemMiningGogglesDigital extends ArmorItem implements
 
     private static class ContainerProvidedGoggles_1 implements MenuProvider {
 
-        private ItemStack helmet;
+        private final ItemStack helmet;
 
         public ContainerProvidedGoggles_1(ItemStack bagStack) {
             this.helmet = bagStack;
@@ -235,7 +233,7 @@ public class ItemMiningGogglesDigital extends ArmorItem implements
     }
 
     private static class ContainerProviderFilter implements MenuProvider {
-        private ItemStack helmet;
+        private final ItemStack helmet;
 
         public ContainerProviderFilter(ItemStack helmet) {
             this.helmet = helmet;

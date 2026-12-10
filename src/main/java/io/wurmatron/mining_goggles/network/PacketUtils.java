@@ -36,7 +36,7 @@ public class PacketUtils {
         public static void InteractionHandle(UpdateHelmet update, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer player = ctx.get().getSender();
-                if (player.getInventory().getItem(player.getInventory().selected).getItem().equals(MiningItems.gogglesDigital)) {
+                if (player.getInventory().getItem(player.getInventory().selected).getItem().equals(MiningItems.gogglesDigital.get())) {
                     player.getInventory().setItem(player.getInventory().selected, update.helmet);
                 } else {
                     MiningGoggles.LOGGER.error("Failed to find helmet, to update!");

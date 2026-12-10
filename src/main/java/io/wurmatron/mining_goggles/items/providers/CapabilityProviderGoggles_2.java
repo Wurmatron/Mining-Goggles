@@ -14,29 +14,28 @@ import javax.annotation.Nullable;
 
 public class CapabilityProviderGoggles_2 implements ICapabilitySerializable<CompoundTag> {
 
-    private final Direction NO_SPECIFIC_SIDE = null;
     private ItemStackHandlerGoggles_2 itemStackInteractionHandlerGoggles_2;
+    private final LazyOptional<IItemHandler> lazyInitialisionSupplier = LazyOptional.of(
+            this::getCachedInventory);
 
     @Nonnull
     @Override
     public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability,
                                              @Nullable Direction facing) {
         if (CapabilityItemHandler.ITEM_HANDLER_CAPABILITY == capability) {
-            return (LazyOptional<T>) (lazyInitialisionSupplier);
+            return lazyInitialisionSupplier.cast();
         }
         return LazyOptional.empty();
     }
 
     @Override
     public CompoundTag serializeNBT() {
-        return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.writeNBT(getCachedInventory(),
-                NO_SPECIFIC_SIDE);
+        return getCachedInventory().serializeNBT();
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.readNBT(getCachedInventory(),
-                NO_SPECIFIC_SIDE, nbt);
+        getCachedInventory().deserializeNBT(nbt);
     }
 
     private ItemStackHandlerGoggles_2 getCachedInventory() {
@@ -46,7 +45,7 @@ public class CapabilityProviderGoggles_2 implements ICapabilitySerializable<Comp
         return itemStackInteractionHandlerGoggles_2;
     }
 
-
-    private final LazyOptional<IItemHandler> lazyInitialisionSupplier = LazyOptional.of(
-            this::getCachedInventory);
+    public void invalidate() {
+        lazyInitialisionSupplier.invalidate();
+    }
 }

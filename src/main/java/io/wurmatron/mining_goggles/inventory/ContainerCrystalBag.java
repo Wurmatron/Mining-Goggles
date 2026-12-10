@@ -5,7 +5,6 @@ import io.wurmatron.mining_goggles.items.handler.ItemStackHandlerCrystalBag;
 import io.wurmatron.mining_goggles.registry.ContainerRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -33,9 +32,9 @@ public class ContainerCrystalBag extends AbstractContainerMenu {
     public static final int BAG_INVENTORY_YPOS = 7;
     public static final int PLAYER_INVENTORY_YPOS = 69;
 
-    public ContainerCrystalBag(int windowId, Player playerInv,
-                                ItemStackHandlerCrystalBag itemStackHandlerCrystalBag,
-                                ItemStack itemStackBeingHeld) {
+    public ContainerCrystalBag(int windowId, Inventory playerInv,
+                               ItemStackHandlerCrystalBag itemStackHandlerCrystalBag,
+                               ItemStack itemStackBeingHeld) {
         super(ContainerRegistry.containerTypeCrystalBag.get(), windowId);
         this.itemStackHandler = itemStackHandlerCrystalBag;
         this.itemStackBeingHeld = itemStackBeingHeld;
@@ -45,18 +44,15 @@ public class ContainerCrystalBag extends AbstractContainerMenu {
         int HOTBAR_YPOS = 127;
         // Hotbar
         for (int x = 0; x < HOTBAR_SLOT_COUNT; x++) {
-            int slotNumber = x;
-            addSlot(
-                    new Slot(playerInv, slotNumber, HOTBAR_XPOS + SLOT_X_SPACING * x, HOTBAR_YPOS));
+            addSlot(new Slot(playerInv, x, HOTBAR_XPOS + SLOT_X_SPACING * x, HOTBAR_YPOS));
         }
         // Player Inventory
         final int PLAYER_INVENTORY_XPOS = 8;
         for (int y = 0; y < PLAYER_INVENTORY_ROW_COUNT; y++) {
             for (int x = 0; x < PLAYER_INVENTORY_COLUMN_COUNT; x++) {
-                addSlot(
-                        new Slot(playerInv, HOTBAR_SLOT_COUNT + y * PLAYER_INVENTORY_COLUMN_COUNT + x,
-                                PLAYER_INVENTORY_XPOS + x * SLOT_X_SPACING,
-                                PLAYER_INVENTORY_YPOS + y * SLOT_Y_SPACING));
+                addSlot(new Slot(playerInv, HOTBAR_SLOT_COUNT + y * PLAYER_INVENTORY_COLUMN_COUNT + x,
+                        PLAYER_INVENTORY_XPOS + x * SLOT_X_SPACING,
+                        PLAYER_INVENTORY_YPOS + y * SLOT_Y_SPACING));
             }
         }
         // Bag slots
@@ -80,7 +76,7 @@ public class ContainerCrystalBag extends AbstractContainerMenu {
 
     @Nonnull
     @Override
-    public ItemStack quickMoveStack(Player player, int sourceSlotIndex) {
+    public ItemStack quickMoveStack(@Nonnull Player player, int sourceSlotIndex) {
         Slot sourceSlot = slots.get(sourceSlotIndex);
         if (sourceSlot == null || !sourceSlot.hasItem()) {
             return ItemStack.EMPTY;
@@ -104,7 +100,7 @@ public class ContainerCrystalBag extends AbstractContainerMenu {
         } else {
             return ItemStack.EMPTY;
         }
-        if (sourceStack.getCount() == 0) {
+        if (sourceStack.isEmpty()) {
             sourceSlot.set(ItemStack.EMPTY);
         } else {
             sourceSlot.setChanged();
@@ -113,24 +109,20 @@ public class ContainerCrystalBag extends AbstractContainerMenu {
         return copyOfSourceStack;
     }
 
-    public static ContainerCrystalBag createContainerServerSide(int windowID,
-                                                                Inventory Inventory, ItemStackHandlerCrystalBag bagContents,
-                                                                ItemStack bag) {
-        return new ContainerCrystalBag(windowID, Inventory, bagContents, bag);
+    public static ContainerCrystalBag createContainerServerSide(int windowID, Inventory inventory, ItemStackHandlerCrystalBag bagContents, ItemStack bag) {
+        return new ContainerCrystalBag(windowID, inventory, bagContents, bag);
     }
 
     public static ContainerCrystalBag createContainerClientSide(int windowID,
                                                                 Inventory inv, FriendlyByteBuf extraData) {
         try {
             ItemStackHandlerCrystalBag itemStackHandler = new ItemStackHandlerCrystalBag();
-            return new ContainerCrystalBag(windowID, inv, itemStackHandler,
-                    ItemStack.EMPTY);
+            return new ContainerCrystalBag(windowID, inv, itemStackHandler, ItemStack.EMPTY);
         } catch (IllegalArgumentException e) {
             MiningGoggles.LOGGER.warn(e);
         }
         return null;
     }
-
 
     @Override
     public void broadcastChanges() {

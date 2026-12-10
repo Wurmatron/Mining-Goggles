@@ -5,7 +5,6 @@ import io.wurmatron.mining_goggles.MiningGoggles;
 import io.wurmatron.mining_goggles.items.handler.ItemStackHandlerTuningFork;
 import io.wurmatron.mining_goggles.registry.ContainerRegistry;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,7 +29,6 @@ public class ContainerTuningFork extends AbstractContainerMenu {
     private static final int VANILLA_FIRST_SLOT_INDEX = 0;
     private static final int BAG_INVENTORY_FIRST_SLOT_INDEX =
             VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT;
-    public static final int BAG_INVENTORY_YPOS = 7;
     public static final int PLAYER_INVENTORY_YPOS = 43;
 
     private ContainerTuningFork(int windowId, Inventory playerInv,
@@ -45,9 +43,7 @@ public class ContainerTuningFork extends AbstractContainerMenu {
         int HOTBAR_YPOS = 101;
         // Hotbar
         for (int x = 0; x < HOTBAR_SLOT_COUNT; x++) {
-            int slotNumber = x;
-            addSlot(
-                    new Slot(playerInv, slotNumber, HOTBAR_XPOS + SLOT_X_SPACING * x, HOTBAR_YPOS));
+            addSlot(new Slot(playerInv, x, HOTBAR_XPOS + SLOT_X_SPACING * x, HOTBAR_YPOS));
         }
         // Player Inventory
         final int PLAYER_INVENTORY_XPOS = 8;
@@ -75,7 +71,7 @@ public class ContainerTuningFork extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int sourceSlotIndex) {
         Slot sourceSlot = slots.get(sourceSlotIndex);
-        if (sourceSlot == null || !sourceSlot.hasItem()) {
+        if (!sourceSlot.hasItem()) {
             return ItemStack.EMPTY;
         }
         ItemStack sourceStack = sourceSlot.getItem();

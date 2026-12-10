@@ -31,13 +31,13 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.network.NetworkHooks;
-import org.cliffc.high_scale_lib.NonBlockingHashMap;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static io.wurmatron.mining_goggles.client.render.RenderGoggleOverlay.generateList;
 
@@ -107,7 +107,7 @@ public class ItemMiningGoggles extends ArmorItem implements MiningGogglesCollect
 
     private static class ContainerProvidedGoggles_1 implements MenuProvider {
 
-        private ItemStack stackBag;
+        private final ItemStack stackBag;
 
         public ContainerProvidedGoggles_1(ItemStack bagStack) {
             this.stackBag = bagStack;
@@ -203,11 +203,11 @@ public class ItemMiningGoggles extends ArmorItem implements MiningGogglesCollect
         return MAX_RADIUS;
     }
 
-    public static NonBlockingHashMap<BlockPos, Float[]> detectedBlocks = new NonBlockingHashMap<>();
+    public static ConcurrentHashMap<BlockPos, Float[]> detectedBlocks = new ConcurrentHashMap<>();
 
     @Override
-    public NonBlockingHashMap<BlockPos, Float[]> findBlocks(Player player,
-                                                            ItemStack stack, boolean rescan) {
+    public ConcurrentHashMap<BlockPos, Float[]> findBlocks(Player player,
+                                                           ItemStack stack, boolean rescan) {
         if (!rescan) {
             return detectedBlocks;
         }
@@ -267,9 +267,7 @@ public class ItemMiningGoggles extends ArmorItem implements MiningGogglesCollect
             }
             int[] visibleRight = WavelengthCalculator.computeWavelength(
                     getWavelength(stack, 1));
-            if (wavelength >= visibleRight[0] && wavelength <= visibleRight[1]) {
-                return true;
-            }
+            return wavelength >= visibleRight[0] && wavelength <= visibleRight[1];
         }
         return false;
     }

@@ -1,7 +1,6 @@
 package io.wurmatron.mining_goggles.config;
 
 import io.wurmatron.mining_goggles.MiningGoggles;
-import joptsimple.internal.Strings;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -49,39 +48,42 @@ public class MiningGogglesConfig {
         this.digitalGoggles = digitalGoggles;
     }
 
-    public static void createDefaults() {
+    public static MiningGogglesConfig createDefaults() {
         MiningGogglesConfig defaults = new MiningGogglesConfig();
-        File configLocation = new File(CONFIG_DIR + File.separator + "config.json");
+        File configLocation = new File(CONFIG_DIR, "config.json");
         try {
-            Files.write(configLocation.toPath(), MiningGoggles.GSON.toJson(defaults).getBytes(), StandardOpenOption.CREATE);
+            Files.createDirectories(configLocation.toPath().getParent());
+            Files.write(configLocation.toPath(), MiningGoggles.GSON.toJson(defaults).getBytes(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
         } catch (Exception e) {
-            MiningGoggles.LOGGER.error("Failed to create config.json!");
-            MiningGoggles.config = defaults;
+            MiningGoggles.LOGGER.error("Failed to create config.json!", e);
         }
+        return defaults;
     }
 
     public static MiningGogglesConfig load() {
-        File configLocation = new File(CONFIG_DIR + File.separator + "config.json");
+        File configLocation = new File(CONFIG_DIR, "config.json");
         if (configLocation.exists()) {
             try {
-                return MiningGoggles.GSON.fromJson(Strings.join(Files.readAllLines(configLocation.toPath()), "\n"), MiningGogglesConfig.class);
+                MiningGogglesConfig loaded = MiningGoggles.GSON.fromJson(
+                        String.join("\n", Files.readAllLines(configLocation.toPath())),
+                        MiningGogglesConfig.class
+                );
+                return loaded != null ? loaded : createDefaults();
             } catch (Exception e) {
-                MiningGoggles.LOGGER.warn("Failed to load config.json, renaming to config-invalid.json and creating defaults");
-                File errorLocation = new File(CONFIG_DIR + File.separator + "config-invalid.json");
+                MiningGoggles.LOGGER.warn("Failed to load config.json, renaming to config-invalid.json and creating defaults", e);
+                File errorLocation = new File(CONFIG_DIR, "config-invalid.json");
                 try {
-                    Files.write(errorLocation.toPath(), Files.readAllBytes(configLocation.toPath()), StandardOpenOption.CREATE_NEW);
+                    Files.write(errorLocation.toPath(), Files.readAllBytes(configLocation.toPath()), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 } catch (Exception f) {
-                    f.printStackTrace();
-                    MiningGoggles.LOGGER.error("Failed to move error'd config!");
+                    MiningGoggles.LOGGER.error("Failed to move error'd config!", f);
                 }
-                if (configLocation.delete())
+                if (!configLocation.delete()) {
                     MiningGoggles.LOGGER.error("Failed to delete config.json");
-                createDefaults();
-                return load();
+                }
+                return createDefaults();
             }
         } else {
-            createDefaults();
-            return load();
+            return createDefaults();
         }
     }
 
@@ -118,6 +120,5 @@ public class MiningGogglesConfig {
             this.filterBlacklist = filterBlacklist;
         }
     }
-
 
 }

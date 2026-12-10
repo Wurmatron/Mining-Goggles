@@ -16,7 +16,7 @@ public class TuningBlockEvents {
     @SubscribeEvent
     public void onBlockBreak(BlockEvent.BreakEvent e) {
         List<String> names = RenderGoggleOverlay.getBlockNames(e.getState());
-        if (names.size() > 0) {
+        if (!names.isEmpty()) {
             int forkIndex = getFork(e.getPlayer());
             if (forkIndex > -1) {
                 ItemStack fork = e.getPlayer().getInventory().getItem(forkIndex);
@@ -29,7 +29,7 @@ public class TuningBlockEvents {
                             fork.setDamageValue(fork.getDamageValue() + 1);
                             if (fork.getDamageValue() >= fork.getMaxDamage()) {
                                 ItemStack storedCrystal = InteractionHandler.getStackInSlot(0);
-                                e.getPlayer().inventoryMenu.setItem(forkIndex,0, storedCrystal);
+                                e.getPlayer().inventoryMenu.setItem(forkIndex, 0, storedCrystal);
                             }
                         }
                     } else { // Needs to be attuned

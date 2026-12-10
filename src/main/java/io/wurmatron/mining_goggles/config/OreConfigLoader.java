@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -24,10 +25,8 @@ public class OreConfigLoader {
             OreWavelength[] ores = MiningGoggles.GSON.fromJson(Strings.join(Files.readAllLines(
                             Paths.get(CONFIG_DIR + File.separator + "wavelengths.json")), "\n"),
                     OreWavelength[].class);
-            for (OreWavelength o : ores) {
-                oreConfig.add(o);
-            }
-        } catch (Exception e) {
+            Collections.addAll(oreConfig, ores);
+        } catch (Exception ignored) {
         }
         if (!CONFIG_DIR.exists()) {
             CONFIG_DIR.mkdirs();
@@ -55,7 +54,7 @@ public class OreConfigLoader {
         } catch (Exception e) {
             MiningGoggles.LOGGER.info("Failed to load wavelengths.json, attempting to create");
         }
-        if (oreConfig.size() == 0) {
+        if (oreConfig.isEmpty()) {
             generateWavelengthsForOres();
             load();
         }

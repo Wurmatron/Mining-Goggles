@@ -23,7 +23,7 @@ public class WavelengthCalculator {
             lowDiff = Math.abs(1000 / lowDiff);
             highDiff = Math.abs(1000 / highDiff);
             double scale =
-                    Math.max(highDiff, lowDiff) + (int) (Math.min(highDiff, lowDiff) / 2);
+                    Math.max(highDiff, lowDiff) + (Math.min(highDiff, lowDiff) / 2);
             // Step 1 - Compute wavelength diff
             double step1Min =
                     (double) minMaxWavelengths[0][0] / (double) minMaxWavelengths[1][0];

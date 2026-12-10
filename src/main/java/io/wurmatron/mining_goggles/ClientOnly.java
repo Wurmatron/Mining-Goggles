@@ -5,6 +5,7 @@ import io.wurmatron.mining_goggles.items.MiningItems;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public class ClientOnly {
 
@@ -18,10 +19,14 @@ public class ClientOnly {
     }
 
     public void registerClientOnlyEvents() {
-        registerPropertyOverride();
+        eventBus.addListener(this::clientSetup);
+    }
+
+    private void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(ClientOnly::registerPropertyOverride);
     }
 
     public static void registerPropertyOverride() {
-        ItemProperties.register(MiningItems.bag, ResourceLocation.parse("fullness"), ItemCrystalBag::getFullnessPropertyOverride);
+        ItemProperties.register(MiningItems.bag.get(), ResourceLocation.fromNamespaceAndPath("minecraft", "fullness"), ItemCrystalBag::getFullnessPropertyOverride);
     }
 }

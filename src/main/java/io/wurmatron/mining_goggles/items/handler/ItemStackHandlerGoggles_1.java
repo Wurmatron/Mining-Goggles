@@ -20,10 +20,7 @@ public class ItemStackHandlerGoggles_1 extends ItemStackHandler {
             return false;
         }
         Item item = stack.getItem();
-        if (item.equals(MiningItems.crystal) || item.equals(MiningItems.constructedCrystal)) {
-            return true;
-        }
-        return false;
+        return item.equals(MiningItems.crystal.get()) || item.equals(MiningItems.constructedCrystal.get());
     }
 
     public int getNumberOfEmptySlots() {

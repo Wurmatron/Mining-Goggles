@@ -20,10 +20,7 @@ public class ItemStackHandlerTuningFork extends ItemStackHandler {
             return false;
         }
         Item item = stack.getItem();
-        if (item.equals(MiningItems.attunmentCrystal)) {
-            return true;
-        }
-        return false;
+        return item.equals(MiningItems.attunmentCrystal.get());
     }
 
     public int getNumberOfEmptySlots() {

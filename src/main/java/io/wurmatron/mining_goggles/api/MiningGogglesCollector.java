@@ -3,14 +3,14 @@ package io.wurmatron.mining_goggles.api;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.cliffc.high_scale_lib.NonBlockingHashMap;
 
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 public interface MiningGogglesCollector {
 
-    NonBlockingHashMap<BlockPos, Float[]> findBlocks(Player player, ItemStack stack, boolean rescan);
+    ConcurrentHashMap<BlockPos, Float[]> findBlocks(Player player, ItemStack stack, boolean rescan);
 
     int maxRange(ItemStack stack);
 

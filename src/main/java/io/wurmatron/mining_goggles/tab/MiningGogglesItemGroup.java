@@ -12,6 +12,6 @@ public class MiningGogglesItemGroup extends CreativeModeTab {
 
     @Override
     public ItemStack makeIcon() {
-        return new ItemStack(MiningItems.goggles, 1);
+        return new ItemStack(MiningItems.goggles.get(), 1);
     }
 }
