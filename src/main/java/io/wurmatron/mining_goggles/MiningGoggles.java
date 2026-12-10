@@ -66,14 +66,6 @@ public class MiningGoggles {
         MinecraftForge.EVENT_BUS.register(new MiningItems());
         MinecraftForge.EVENT_BUS.register(new TuningBlockEvents());
         // Items
-//        MiningItems.register("goggles", MiningItems.goggles);
-//        MiningItems.register("crystal", MiningItems.crystal);
-//        MiningItems.register("bag_crystal", MiningItems.bag);
-//        MiningItems.register("goggles_upgraded", MiningItems.gogglesUpgraded);
-//        MiningItems.register("crystal_constructed",  MiningItems.constructedCrystal);
-//        MiningItems.register("goggles_digital", MiningItems.gogglesDigital);
-//        MiningItems.register("attunment_crystal", MiningItems.attunmentCrystal);
-//        MiningItems.register("tuning_fork", MiningItems.tuningFork);
         MiningItems.ITEMS.register(modBus);
         // Config
         HashMap<String, OreWavelength> loadedOres = OreConfigLoader.load();

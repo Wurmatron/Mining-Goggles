@@ -19,7 +19,7 @@ public class TuningBlockEvents {
         if (!names.isEmpty()) {
             int forkIndex = getFork(e.getPlayer());
             if (forkIndex > -1) {
-                ItemStack fork = e.getPlayer().getInventory().getItem(forkIndex);
+                ItemStack fork = e.getPlayer().inventoryMenu.getItems().get(forkIndex);
                 ItemStackHandlerTuningFork InteractionHandler = ItemTuningFork.getItemStackHandler(fork);
                 if (!InteractionHandler.getStackInSlot(0).isEmpty()) {
                     String tunedTo = InteractionHandler.getStackInSlot(0).getTag().getString("type");
