@@ -29,7 +29,7 @@ public class ContainerMiningGoggles_1 extends AbstractContainerMenu {
     private static final int VANILLA_FIRST_SLOT_INDEX = 0;
     private static final int BAG_INVENTORY_FIRST_SLOT_INDEX =
             VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT;
-    public static final int PLAYER_INVENTORY_YPOS = 79;
+    public static final int PLAYER_INVENTORY_YPOS = 84;
 
     private ContainerMiningGoggles_1(int windowId, Inventory playerInv,
                                      ItemStackHandlerGoggles_1 itemStackHandlerGoggles_1,
@@ -40,7 +40,7 @@ public class ContainerMiningGoggles_1 extends AbstractContainerMenu {
         int SLOT_X_SPACING = 18;
         int SLOT_Y_SPACING = 18;
         int HOTBAR_XPOS = 8;
-        int HOTBAR_YPOS = 137;
+        int HOTBAR_YPOS = 142;
         // Hotbar
         for (int x = 0; x < HOTBAR_SLOT_COUNT; x++) {
             int slotNumber = x;
@@ -57,11 +57,10 @@ public class ContainerMiningGoggles_1 extends AbstractContainerMenu {
                                 PLAYER_INVENTORY_YPOS + y * SLOT_Y_SPACING));
             }
         }
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 0, 34, 27));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 1, 34, 48));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 2, 124, 27));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 3, 124, 48));
-
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 0, 34, 32));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 1, 34, 53));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 2, 124, 32));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_1, 3, 124, 53));
     }
 
     @Override

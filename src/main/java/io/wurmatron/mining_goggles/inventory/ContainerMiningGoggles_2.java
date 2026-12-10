@@ -31,7 +31,7 @@ public class ContainerMiningGoggles_2 extends AbstractContainerMenu {
     private static final int VANILLA_FIRST_SLOT_INDEX = 0;
     private static final int BAG_INVENTORY_FIRST_SLOT_INDEX =
             VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT;
-    public static final int PLAYER_INVENTORY_YPOS = 107;
+    public static final int PLAYER_INVENTORY_YPOS = 103;
 
     private ContainerMiningGoggles_2(int windowId, Inventory playerInv,
                                      ItemStackHandlerGoggles_2 itemStackHandlerGoggles_2,
@@ -42,7 +42,7 @@ public class ContainerMiningGoggles_2 extends AbstractContainerMenu {
         int SLOT_X_SPACING = 18;
         int SLOT_Y_SPACING = 18;
         int HOTBAR_XPOS = 8;
-        int HOTBAR_YPOS = 165;
+        int HOTBAR_YPOS = 162;
         // Hotbar
         for (int x = 0; x < HOTBAR_SLOT_COUNT; x++) {
             int slotNumber = x;
@@ -59,12 +59,12 @@ public class ContainerMiningGoggles_2 extends AbstractContainerMenu {
                                 PLAYER_INVENTORY_YPOS + y * SLOT_Y_SPACING));
             }
         }
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 0, 34, 35));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 1, 34, 56));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 2, 34, 77));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 3, 124, 35));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 4, 124, 56));
-        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 5, 124, 77));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 0, 34, 31));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 1, 34, 52));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 2, 34, 73));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 3, 124, 31));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 4, 124, 52));
+        addSlot(new SlotItemHandler(itemStackHandlerGoggles_2, 5, 124, 73));
     }
 
     @Override

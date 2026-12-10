@@ -29,7 +29,7 @@ public class ContainerTuningFork extends AbstractContainerMenu {
     private static final int VANILLA_FIRST_SLOT_INDEX = 0;
     private static final int BAG_INVENTORY_FIRST_SLOT_INDEX =
             VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT;
-    public static final int PLAYER_INVENTORY_YPOS = 43;
+    public static final int PLAYER_INVENTORY_YPOS = 60;
 
     private ContainerTuningFork(int windowId, Inventory playerInv,
                                 ItemStackHandlerTuningFork itemStackHandlerFlowerBag,
@@ -40,7 +40,7 @@ public class ContainerTuningFork extends AbstractContainerMenu {
         int SLOT_X_SPACING = 18;
         int SLOT_Y_SPACING = 18;
         int HOTBAR_XPOS = 8;
-        int HOTBAR_YPOS = 101;
+        int HOTBAR_YPOS = 118;
         // Hotbar
         for (int x = 0; x < HOTBAR_SLOT_COUNT; x++) {
             addSlot(new Slot(playerInv, x, HOTBAR_XPOS + SLOT_X_SPACING * x, HOTBAR_YPOS));
@@ -56,7 +56,7 @@ public class ContainerTuningFork extends AbstractContainerMenu {
             }
         }
         // Crystal slots
-        addSlot(new SlotItemHandler(itemStackHandlerFlowerBag, 0, 80, 20));
+        addSlot(new SlotItemHandler(itemStackHandlerFlowerBag, 0, 80, 37));
     }
 
     @Override

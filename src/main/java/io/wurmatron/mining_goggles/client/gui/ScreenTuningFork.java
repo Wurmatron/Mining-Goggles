@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.wurmatron.mining_goggles.inventory.ContainerTuningFork;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,12 +38,13 @@ public class ScreenTuningFork extends AbstractContainerScreen<ContainerTuningFor
     }
 
     @Override
-    protected void renderBg(PoseStack PoseStack, float partialTicks, int mouseX,
+    protected void renderBg(PoseStack poseStack, float partialTicks, int mouseX,
                             int mouseY) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindForSetup(TEXTURE);
+        RenderSystem.setShaderTexture(0, TEXTURE);
         int edgeSpacingX = (this.width - this.getXSize()) / 2;
-        int edgeSpacingY = (this.height - this.getXSize()) / 2;
-        blit(PoseStack, edgeSpacingX, edgeSpacingY, 0, 0, getXSize(), getYSize());
+        int edgeSpacingY = (this.height - this.getYSize()) / 2;
+        blit(poseStack, edgeSpacingX, edgeSpacingY, 0, 0, getXSize(), getYSize());
     }
 }

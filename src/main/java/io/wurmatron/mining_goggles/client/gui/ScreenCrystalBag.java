@@ -17,9 +17,9 @@ public class ScreenCrystalBag extends AbstractContainerScreen<ContainerCrystalBa
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("mininggoggles", "textures/gui/crystal_bag.png");
 
-    public static final float BAG_LABEL_YPOS = -2;
+    public static final float BAG_LABEL_YPOS = 3;
     public static final float PLAYER_LABEL_XPOS = 8;
-    public static final float PLAYER_LABEL_DISTANCE_FROM_BOTTOM = 106;
+    public static final float PLAYER_LABEL_DISTANCE_FROM_BOTTOM = 102;
 
     public ScreenCrystalBag(ContainerCrystalBag container, Inventory playerInv,
                             Component title) {
