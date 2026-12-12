@@ -132,4 +132,6 @@ public class ItemCrystal extends Item {
     public boolean isFoil(ItemStack stack) {
         return getRarity(stack) == Rarity.EPIC;
     }
+
+    // TODO Add No Repair
 }

@@ -11,7 +11,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 public class ContainerRegistry {
 
-    public static final DeferredRegister<MenuType<?>> CONTAINERS = DeferredRegister.create(ForgeRegistries.CONTAINERS, MiningGoggles.MODID);
+    public static final DeferredRegister<MenuType<?>> CONTAINERS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MiningGoggles.MODID);
 
     public static final RegistryObject<MenuType<ContainerCrystalBag>> containerTypeCrystalBag = CONTAINERS.register("container_crystalbag", () -> IForgeMenuType.create(ContainerCrystalBag::createContainerClientSide));
     public static final RegistryObject<MenuType<ContainerMiningGoggles_1>> containerTypeGoggles_1 = CONTAINERS.register("container_goggles1", () -> IForgeMenuType.create(ContainerMiningGoggles_1::createContainerClientSide));

@@ -12,10 +12,12 @@ import io.wurmatron.mining_goggles.event.TuningBlockEvents;
 import io.wurmatron.mining_goggles.items.MiningItems;
 import io.wurmatron.mining_goggles.network.PacketUtils;
 import io.wurmatron.mining_goggles.registry.ContainerRegistry;
-import io.wurmatron.mining_goggles.tab.MiningGogglesItemGroup;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -23,8 +25,10 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.SimpleChannel;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -40,19 +44,21 @@ public class MiningGoggles {
 
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static final ExecutorService EXECUTORS = Executors.newFixedThreadPool(4);
-    public static CreativeModeTab TAB_GOGGLES = new MiningGogglesItemGroup("tab.goggles");
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final RegistryObject<CreativeModeTab> TAB_GOGGLES = CREATIVE_TABS.register("goggles",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + MODID + ".tab.goggles"))
+                    .icon(() -> new ItemStack(MiningItems.goggles.get()))
+                    .displayItems((parameters, output) -> {
+                        MiningItems.ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                    }).build()
+    );
+    public static final SimpleChannel NETWORK = ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(MODID, "main")).networkProtocolVersion(1).simpleChannel();
     public static MiningGogglesConfig config;
 
-    private static final String PROTOCOL_VERSION = "1";
-    public static final SimpleChannel NETWORK = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(MODID, "main"),
-            () -> PROTOCOL_VERSION,
-            PROTOCOL_VERSION::equals,
-            PROTOCOL_VERSION::equals
-    );
-
-    public MiningGoggles() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public MiningGoggles(FMLJavaModLoadingContext ctx) {
+        IEventBus modBus = ctx.getModEventBus();
         config = MiningGogglesConfig.load();
 
         // Registry
